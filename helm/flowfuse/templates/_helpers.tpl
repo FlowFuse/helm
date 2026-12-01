@@ -430,21 +430,37 @@ Namespace that holds the per-team QuestDB servers
 
 {{/*
 "true" when the chart provisions the per-team QuestDB servers itself, i.e. timeseries
-is enabled and no driver override (such as the static driver) has been set
+is enabled and no shared server has been configured
 */}}
 {{- define "forge.timeseriesKubernetes" -}}
 {{- $ts := .Values.forge.timeseries -}}
-{{- if and $ts.enabled (or (not $ts.driver) (eq ($ts.driver).type "kubernetes")) -}}
+{{- if and $ts.enabled (not $ts.shared) -}}
 true
 {{- end -}}
 {{- end -}}
 
 {{/*
-Kubernetes driver config for the timeseries feature, built from forge.timeseries values
+Platform-wide time-series settings, rendered as the top-level timeseries block of flowforge.yml
 */}}
-{{- define "forge.timeseriesDriver" -}}
+{{- define "forge.timeseriesSettings" -}}
 {{- $ts := .Values.forge.timeseries -}}
-{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "image" $ts.image "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) "defaultTier" $ts.defaultTier "tiers" $ts.tiers -}}
+{{- $settings := dict "enabled" true "image" $ts.image "defaultTier" $ts.defaultTier "tiers" $ts.tiers -}}
+{{- if ($ts.snapshots).enabled }}
+{{- $_ := set $settings "snapshots" (dict "enabled" true) }}
+{{- end }}
+{{- $_ := set $settings "external" (dict "enabled" (($ts.external).enabled | default false) "allowPrivateNetworks" (($ts.external).allowPrivateNetworks | default false)) }}
+{{- with $ts.shared }}
+{{- $_ := set $settings "shared" . }}
+{{- end }}
+{{- toYaml $settings -}}
+{{- end -}}
+
+{{/*
+Kubernetes driver settings for the time-series feature, rendered as driver.options.timeseries
+*/}}
+{{- define "forge.timeseriesDriverOptions" -}}
+{{- $ts := .Values.forge.timeseries -}}
+{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) "instanceNamespace" (default .Values.forge.projectNamespace $ts.instanceNamespace) "forgeNamespace" (default .Release.Namespace $ts.forgeNamespace) -}}
 {{- with (default .Values.ingress.className $ts.ingressClassName) }}
 {{- $_ := set $options "ingressClass" . }}
 {{- end }}
@@ -457,28 +473,17 @@ Kubernetes driver config for the timeseries feature, built from forge.timeseries
 {{- with $ts.storageClass }}
 {{- $_ := set $options "storageClass" . }}
 {{- end }}
+{{- with ($ts.snapshots).volumeSnapshotClass }}
+{{- $_ := set $options "snapshotClass" . }}
+{{- end }}
+{{- with $ts.ingressNamespace }}
+{{- $_ := set $options "ingressNamespace" . }}
+{{- end }}
 {{- with $ts.nodeSelector }}
 {{- $_ := set $options "nodeSelector" . }}
 {{- end }}
 {{- with $ts.tolerations }}
 {{- $_ := set $options "tolerations" . }}
 {{- end }}
-{{- if ($ts.snapshots).enabled }}
-{{- $snapshots := dict "enabled" true }}
-{{- with $ts.snapshots.volumeSnapshotClass }}
-{{- $_ := set $snapshots "volumeSnapshotClass" . }}
-{{- end }}
-{{- $_ := set $options "snapshots" $snapshots }}
-{{- end }}
-{{- toYaml (dict "type" "kubernetes" "options" $options) -}}
-{{- end -}}
-
-{{/*
-PgBouncer settings forge needs: where devices connect, the per-team limit and the team-list Secret
-*/}}
-{{- define "forge.timeseriesPgbouncer" -}}
-{{- $ts := .Values.forge.timeseries -}}
-{{- $pgb := $ts.pgbouncer -}}
-{{- $host := default (default (printf "ts.%s" .Values.forge.domain) $ts.domain) $pgb.host -}}
-{{- toYaml (dict "host" $host "port" $pgb.port "ssl" (not (empty $pgb.tls.secretName)) "maxConnectionsPerTeam" $pgb.maxConnectionsPerTeam "secretName" "timeseries-pgbouncer") -}}
+{{- toYaml $options -}}
 {{- end -}}

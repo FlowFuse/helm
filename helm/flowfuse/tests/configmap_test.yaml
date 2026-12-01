@@ -550,32 +550,32 @@ tests:
           path: data["flowforge.yml"]
           pattern: "timeseries:"
 
-  - it: should render the kubernetes timeseries driver from forge.timeseries values
+  - it: should render the timeseries platform settings and the kubernetes driver options
     set:
       forge.timeseries.enabled: true
       forge.timeseries.storageClass: gp3-questdb
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "timeseries:\\n\\s+enabled: true\\n\\s+driver:"
+          pattern: "timeseries:\\s+defaultTier: small\\s+enabled: true\\s+external:"
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "type: kubernetes"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "namespace: flowfuse-timeseries"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "domain: ts\\.chart-unit-tests\\.com"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "storageClass: gp3-questdb"
+          pattern: "image: questdb/questdb:10\\.2\\.0"
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "small:\\n\\s+cpu: \"1\"\\n\\s+memory: 2Gi\\n\\s+storage: 20Gi"
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+forgeNamespace: \\S+\\s+(ingressClass: \\S+\\s+)?instanceNamespace: flowforge\\s+namespace: flowfuse-timeseries\\s+storageClass: gp3-questdb"
       - notMatchRegex:
           path: data["flowforge.yml"]
           pattern: "snapshots:"
+      - notMatchRegex:
+          path: data["flowforge.yml"]
+          pattern: "pgbouncer"
+      - notMatchRegex:
+          path: data["flowforge.yml"]
+          pattern: "driver:\\n\\s+type: kubernetes\\n\\s+options:\\n\\s+namespace: flowfuse-timeseries"
 
   - it: should use the shared ingress class and a custom domain for timeseries
     set:
@@ -590,7 +590,7 @@ tests:
           path: data["flowforge.yml"]
           pattern: "ingressClass: nginx"
 
-  - it: should pass the snapshot settings to the timeseries driver when snapshots are enabled
+  - it: should pass the snapshot settings when snapshots are enabled
     set:
       forge.timeseries.enabled: true
       forge.timeseries.snapshots.enabled: true
@@ -598,69 +598,34 @@ tests:
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "snapshots:\\n\\s+enabled: true\\n\\s+volumeSnapshotClass: ebs-snapshots"
+          pattern: "snapshots:\\n\\s+enabled: true"
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "snapshotClass: ebs-snapshots"
 
   - it: should leave the snapshot class out when none is set
     set:
       forge.timeseries.enabled: true
       forge.timeseries.snapshots.enabled: true
     asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "snapshots:\\n\\s+enabled: true"
       - notMatchRegex:
           path: data["flowforge.yml"]
-          pattern: "volumeSnapshotClass"
+          pattern: "snapshotClass"
 
-  - it: should render a timeseries driver override verbatim
+  - it: should render a shared server without driver options
     set:
       forge.timeseries.enabled: true
-      forge.timeseries.driver:
-        type: static
-        options:
-          questdb:
-            ilp:
-              url: "http::addr=questdb:9000"
+      forge.timeseries.shared:
+        protocol: ws
+        host: questdb.internal
+        port: 9000
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "timeseries:\\n\\s+enabled: true\\n\\s+driver:\\n\\s+options:\\n\\s+questdb:"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "type: static"
+          pattern: "shared:\\n\\s+host: questdb\\.internal\\n\\s+port: 9000\\n\\s+protocol: ws"
       - notMatchRegex:
           path: data["flowforge.yml"]
-          pattern: "type: kubernetes\\n\\s+cache:"
-
-  - it: should render the pgbouncer settings forge needs
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.pgbouncer.tls.secretName: ts-tls
-    asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "pgbouncer:\\n\\s+host: ts\\.chart-unit-tests\\.com\\n\\s+maxConnectionsPerTeam: 10\\n\\s+port: 5432\\n\\s+secretName: timeseries-pgbouncer\\n\\s+ssl: true"
-
-  - it: should tell forge pgbouncer has no TLS when no secret is set
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.pgbouncer.host: db.example.com
-    asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "pgbouncer:\\n\\s+host: db\\.example\\.com"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "ssl: false"
-
-  - it: should not render pgbouncer settings when pgbouncer is disabled
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.pgbouncer.enabled: false
-    asserts:
-      - notMatchRegex:
-          path: data["flowforge.yml"]
-          pattern: "pgbouncer:"
+          pattern: "forgeNamespace"
 
   - it: should allow external timeseries servers by default
     set:
@@ -668,7 +633,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "external:\\n\\s+enabled: true"
+          pattern: "external:\\n\\s+allowPrivateNetworks: false\\n\\s+enabled: true"
 
   - it: should disable external timeseries servers when set
     set:
@@ -677,7 +642,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "external:\\n\\s+enabled: false"
+          pattern: "external:\\n\\s+allowPrivateNetworks: false\\n\\s+enabled: false"
 
   - it: should pass the team hostname TLS secret and private network setting to forge
     set:

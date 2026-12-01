@@ -167,9 +167,12 @@ forge:
       allowPrivateNetworks: false
     namespace: flowfuse-timeseries
     createNamespace: true
-    image: questdb/questdb:9.0.1
+    image: questdb/questdb:10.2.0
     domain: ""
     ingressClassName: ""
+    ingressNamespace: ""
+    instanceNamespace: ""
+    forgeNamespace: ""
     ingressAnnotations: {}
     tlsSecretName: ""
     storageClass: ""
@@ -188,31 +191,6 @@ forge:
     snapshots:
       enabled: false
       volumeSnapshotClass: ""
-    networkPolicy:
-      enabled: true
-      ingressControllerNamespace: ingress-nginx
-      monitoringNamespace: ""
-    pgbouncer:
-      enabled: true
-      image: edoburu/pgbouncer:v1.26.1-p0
-      replicas: 2
-      host: ""
-      port: 5432
-      service:
-        type: LoadBalancer
-        annotations: {}
-      tls:
-        secretName: ""
-      poolMode: transaction
-      maxClientConnections: 1000
-      defaultPoolSize: 5
-      maxConnectionsPerTeam: 10
-      resources:
-        requests:
-          cpu: 100m
-          memory: 64Mi
-        limits:
-          memory: 256Mi
 
   service:
     type: ClusterIP

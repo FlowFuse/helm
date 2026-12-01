@@ -84,6 +84,10 @@ data:
         {{- if .Values.forge.cloudProvider }}
         cloudProvider: {{ .Values.forge.cloudProvider }}
         {{- end }}
+        {{- if include "forge.timeseriesKubernetes" . }}
+        timeseries:
+          {{- include "forge.timeseriesDriverOptions" . | nindent 10 }}
+        {{- end }}
         {{- if .Values.forge.privateCA }}
         privateCA: {{ .Values.forge.privateCA.configMapName | default "ff-ca-certs" }}
         {{- end }}
@@ -397,20 +401,7 @@ data:
     {{- end }}
     {{- if .Values.forge.timeseries.enabled }}
     timeseries:
-      enabled: true
-      driver:
-      {{- if .Values.forge.timeseries.driver }}
-        {{- toYaml .Values.forge.timeseries.driver | nindent 8 }}
-      {{- else }}
-        {{- include "forge.timeseriesDriver" . | nindent 8 }}
-      {{- end }}
-      external:
-        enabled: {{ ((.Values.forge.timeseries).external).enabled | default false }}
-        allowPrivateNetworks: {{ ((.Values.forge.timeseries).external).allowPrivateNetworks | default false }}
-      {{- if and (include "forge.timeseriesKubernetes" .) .Values.forge.timeseries.pgbouncer.enabled }}
-      pgbouncer:
-        {{- include "forge.timeseriesPgbouncer" . | nindent 8 }}
-      {{- end }}
+      {{- include "forge.timeseriesSettings" . | nindent 6 }}
     {{- end }}
     {{- if and (eq .Values.forge.cache.type "valkey") (not .Values.forge.localValkey) (not .Values.valkey.url) -}}
     {{- fail "forge.cache.type=valkey requires either forge.localValkey=true or valkey.url to be set" -}}
