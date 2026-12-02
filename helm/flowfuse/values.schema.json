@@ -1104,15 +1104,6 @@
                         "tlsSecretName": {
                             "type": "string"
                         },
-                        "ingressNamespace": {
-                            "type": "string"
-                        },
-                        "instanceNamespace": {
-                            "type": "string"
-                        },
-                        "forgeNamespace": {
-                            "type": "string"
-                        },
                         "shared": {
                             "type": "object"
                         },
@@ -1137,29 +1128,18 @@
                         "storageClass": {
                             "type": "string"
                         },
-                        "defaultTier": {
-                            "type": "string"
-                        },
-                        "tiers": {
+                        "size": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "object",
-                                "properties": {
-                                    "cpu": {
-                                        "type": "string"
-                                    },
-                                    "memory": {
-                                        "type": "string"
-                                    },
-                                    "storage": {
-                                        "type": "string"
-                                    }
+                            "properties": {
+                                "cpu": {
+                                    "type": "string"
                                 },
-                                "required": [
-                                    "cpu",
-                                    "memory",
-                                    "storage"
-                                ]
+                                "memory": {
+                                    "type": "string"
+                                },
+                                "storage": {
+                                    "type": "string"
+                                }
                             }
                         },
                         "nodeSelector": {

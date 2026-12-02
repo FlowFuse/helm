@@ -444,7 +444,7 @@ Platform-wide time-series settings, rendered as the top-level timeseries block o
 */}}
 {{- define "forge.timeseriesSettings" -}}
 {{- $ts := .Values.forge.timeseries -}}
-{{- $settings := dict "enabled" true "image" $ts.image "defaultTier" $ts.defaultTier "tiers" $ts.tiers -}}
+{{- $settings := dict "enabled" true "image" $ts.image "size" $ts.size -}}
 {{- if ($ts.snapshots).enabled }}
 {{- $_ := set $settings "snapshots" (dict "enabled" true) }}
 {{- end }}
@@ -460,7 +460,7 @@ Kubernetes driver settings for the time-series feature, rendered as driver.optio
 */}}
 {{- define "forge.timeseriesDriverOptions" -}}
 {{- $ts := .Values.forge.timeseries -}}
-{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) "instanceNamespace" (default .Values.forge.projectNamespace $ts.instanceNamespace) "forgeNamespace" (default .Release.Namespace $ts.forgeNamespace) -}}
+{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) -}}
 {{- with (default .Values.ingress.className $ts.ingressClassName) }}
 {{- $_ := set $options "ingressClass" . }}
 {{- end }}
@@ -475,9 +475,6 @@ Kubernetes driver settings for the time-series feature, rendered as driver.optio
 {{- end }}
 {{- with ($ts.snapshots).volumeSnapshotClass }}
 {{- $_ := set $options "snapshotClass" . }}
-{{- end }}
-{{- with $ts.ingressNamespace }}
-{{- $_ := set $options "ingressNamespace" . }}
 {{- end }}
 {{- with $ts.nodeSelector }}
 {{- $_ := set $options "nodeSelector" . }}

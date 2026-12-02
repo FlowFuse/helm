@@ -110,7 +110,7 @@ tests:
           path: rules
           content:
             apiGroups: ["networking.k8s.io"]
-            resources: ["ingresses", "networkpolicies"]
+            resources: ["ingresses"]
             verbs: ["create", "get", "delete"]
         documentIndex: 1
       - contains:

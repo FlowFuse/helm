@@ -170,22 +170,13 @@ forge:
     image: questdb/questdb:10.2.0
     domain: ""
     ingressClassName: ""
-    ingressNamespace: ""
-    instanceNamespace: ""
-    forgeNamespace: ""
     ingressAnnotations: {}
     tlsSecretName: ""
     storageClass: ""
-    defaultTier: small
-    tiers:
-      small:
-        cpu: "1"
-        memory: 2Gi
-        storage: 20Gi
-      medium:
-        cpu: "2"
-        memory: 8Gi
-        storage: 100Gi
+    size:
+      cpu: "1"
+      memory: 2Gi
+      storage: 20Gi
     nodeSelector: {}
     tolerations: []
     snapshots:

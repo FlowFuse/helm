@@ -25,7 +25,7 @@ rules:
   resources: ["deployments"]
   verbs: ["create", "get", "list", "update", "delete"]
 - apiGroups: ["networking.k8s.io"]
-  resources: ["ingresses", "networkpolicies"]
+  resources: ["ingresses"]
   verbs: ["create", "get", "delete"]
 - apiGroups: ["snapshot.storage.k8s.io"]
   resources: ["volumesnapshots"]

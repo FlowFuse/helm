@@ -557,16 +557,16 @@ tests:
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "timeseries:\\s+defaultTier: small\\s+enabled: true\\s+external:"
+          pattern: "timeseries:\\s+enabled: true\\s+external:"
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "image: questdb/questdb:10\\.2\\.0"
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "small:\\n\\s+cpu: \"1\"\\n\\s+memory: 2Gi\\n\\s+storage: 20Gi"
+          pattern: "size:\\n\\s+cpu: \"1\"\\n\\s+memory: 2Gi\\n\\s+storage: 20Gi"
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+forgeNamespace: \\S+\\s+(ingressClass: \\S+\\s+)?instanceNamespace: flowforge\\s+namespace: flowfuse-timeseries\\s+storageClass: gp3-questdb"
+          pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+(ingressClass: \\S+\\s+)?namespace: flowfuse-timeseries\\s+storageClass: gp3-questdb"
       - notMatchRegex:
           path: data["flowforge.yml"]
           pattern: "snapshots:"
@@ -625,7 +625,7 @@ tests:
           pattern: "shared:\\n\\s+host: questdb\\.internal\\n\\s+port: 9000\\n\\s+protocol: ws"
       - notMatchRegex:
           path: data["flowforge.yml"]
-          pattern: "forgeNamespace"
+          pattern: "storageClass|ingressClass"
 
   - it: should allow external timeseries servers by default
     set:

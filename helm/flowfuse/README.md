@@ -325,7 +325,7 @@ Everything under `forge.rate_limits` is used as input to Fastify Rate Limit plug
 
  ### FlowFuse Time-Series Database
 
- Gives each team its own QuestDB server. The forge creates and manages the servers through the Kubernetes driver, in a dedicated namespace that is never the forge namespace. Servers speak QWP (QuestDB Wire Protocol, QuestDB 10.0+) over WebSocket on port 9000, with HTTP basic auth. Hosted instances reach them through the cluster-internal service. Remote devices reach them through an Ingress that only exposes `/ping`, `/write/v4` and `/read/v1`. PGWire and TCP ILP are disabled on the managed servers.
+ Gives each team its own QuestDB server. The forge creates and manages the servers through the Kubernetes driver, in a dedicated namespace that is never the forge namespace. Servers speak QWP (QuestDB Wire Protocol, QuestDB 10.0+) over WebSocket on port 9000, with HTTP basic auth. Hosted instances and remote devices reach them through the same public Ingress hostname, which routes every path to the server. PGWire and TCP ILP are disabled on the managed servers.
 
  **Time-series prerequisites.** Before you enable it, you need an Enterprise licence, a block-storage StorageClass (not NFS or EFS), `vm.max_map_count=1048576` on every node that runs QuestDB, and wildcard DNS and a wildcard TLS certificate for `*.<domain>` (set the certificate Secret in `forge.timeseries.tlsSecretName`). The Ingress controller must pass WebSocket upgrades and allow long read timeouts for the team hostnames. Backups also need a CSI driver with snapshot support and a VolumeSnapshotClass. The [Time-series databases](https://flowfuse.com/docs/install/timeseries/) install guide covers each prerequisite, image upgrades, backups and restore, and recovery from a full disk.
 
@@ -341,13 +341,9 @@ Everything under `forge.rate_limits` is used as input to Fastify Rate Limit plug
  - `forge.timeseries.domain` Parent domain for each team's public hostname (default `ts.<forge.domain>`)
  - `forge.timeseries.ingressClassName` Ingress class for the team hostnames (default `ingress.className`)
  - `forge.timeseries.ingressAnnotations` Annotations added to each team's Ingress (default `{}`)
- - `forge.timeseries.ingressNamespace` Namespace of the ingress controller, allowed by the QuestDB NetworkPolicy (the driver defaults to `ingress-nginx`)
- - `forge.timeseries.instanceNamespace` Namespace hosted instances run in, allowed by the QuestDB NetworkPolicy (default `forge.projectNamespace`)
- - `forge.timeseries.forgeNamespace` Namespace forge runs in, allowed by the QuestDB NetworkPolicy (default the release namespace)
  - `forge.timeseries.tlsSecretName` TLS Secret for the team hostnames, typically a wildcard certificate for `*.<domain>` (default not set)
  - `forge.timeseries.storageClass` StorageClass for each team's volume (default cluster default)
- - `forge.timeseries.defaultTier` Tier used when a team creates a server (default `small`)
- - `forge.timeseries.tiers` CPU, memory and storage per tier (default `small` 1 CPU/2Gi/20Gi and `medium` 2 CPU/8Gi/100Gi)
+ - `forge.timeseries.size` CPU, memory and storage of each team's server, as `{cpu, memory, storage}` (default `1` CPU, `2Gi` memory, `20Gi` storage)
  - `forge.timeseries.nodeSelector` Node selector for QuestDB pods (default `{}`)
  - `forge.timeseries.tolerations` Tolerations for QuestDB pods (default `[]`)
  - `forge.timeseries.snapshots.enabled` Let forge take a nightly VolumeSnapshot of every team volume, keeping 7 daily and 4 weekly (default `false`)
