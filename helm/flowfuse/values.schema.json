@@ -1147,17 +1147,6 @@
                         },
                         "tolerations": {
                             "type": "array"
-                        },
-                        "snapshots": {
-                            "type": "object",
-                            "properties": {
-                                "enabled": {
-                                    "type": "boolean"
-                                },
-                                "volumeSnapshotClass": {
-                                    "type": "string"
-                                }
-                            }
                         }
                     },
                     "required": [

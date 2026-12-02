@@ -179,9 +179,6 @@ forge:
       storage: 20Gi
     nodeSelector: {}
     tolerations: []
-    snapshots:
-      enabled: false
-      volumeSnapshotClass: ""
 
   service:
     type: ClusterIP

@@ -569,9 +569,6 @@ tests:
           pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+(ingressClass: \\S+\\s+)?namespace: flowfuse-timeseries\\s+storageClass: gp3-questdb"
       - notMatchRegex:
           path: data["flowforge.yml"]
-          pattern: "snapshots:"
-      - notMatchRegex:
-          path: data["flowforge.yml"]
           pattern: "pgbouncer"
       - notMatchRegex:
           path: data["flowforge.yml"]
@@ -589,28 +586,6 @@ tests:
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "ingressClass: nginx"
-
-  - it: should pass the snapshot settings when snapshots are enabled
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.snapshots.enabled: true
-      forge.timeseries.snapshots.volumeSnapshotClass: ebs-snapshots
-    asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "snapshots:\\n\\s+enabled: true"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "snapshotClass: ebs-snapshots"
-
-  - it: should leave the snapshot class out when none is set
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.snapshots.enabled: true
-    asserts:
-      - notMatchRegex:
-          path: data["flowforge.yml"]
-          pattern: "snapshotClass"
 
   - it: should render a shared server without driver options
     set:

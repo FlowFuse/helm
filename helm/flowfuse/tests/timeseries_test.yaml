@@ -90,7 +90,7 @@ tests:
     asserts:
       - lengthEqual:
           path: rules
-          count: 4
+          count: 3
         documentIndex: 1
       - contains:
           path: rules
@@ -112,11 +112,4 @@ tests:
             apiGroups: ["networking.k8s.io"]
             resources: ["ingresses"]
             verbs: ["create", "get", "delete"]
-        documentIndex: 1
-      - contains:
-          path: rules
-          content:
-            apiGroups: ["snapshot.storage.k8s.io"]
-            resources: ["volumesnapshots"]
-            verbs: ["create", "get", "list", "delete"]
         documentIndex: 1

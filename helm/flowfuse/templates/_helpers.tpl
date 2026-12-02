@@ -445,9 +445,6 @@ Platform-wide time-series settings, rendered as the top-level timeseries block o
 {{- define "forge.timeseriesSettings" -}}
 {{- $ts := .Values.forge.timeseries -}}
 {{- $settings := dict "enabled" true "image" $ts.image "size" $ts.size -}}
-{{- if ($ts.snapshots).enabled }}
-{{- $_ := set $settings "snapshots" (dict "enabled" true) }}
-{{- end }}
 {{- $_ := set $settings "external" (dict "enabled" (($ts.external).enabled | default false) "allowPrivateNetworks" (($ts.external).allowPrivateNetworks | default false)) }}
 {{- with $ts.shared }}
 {{- $_ := set $settings "shared" . }}
@@ -472,9 +469,6 @@ Kubernetes driver settings for the time-series feature, rendered as driver.optio
 {{- end }}
 {{- with $ts.storageClass }}
 {{- $_ := set $options "storageClass" . }}
-{{- end }}
-{{- with ($ts.snapshots).volumeSnapshotClass }}
-{{- $_ := set $options "snapshotClass" . }}
 {{- end }}
 {{- with $ts.nodeSelector }}
 {{- $_ := set $options "nodeSelector" . }}

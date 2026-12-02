@@ -327,7 +327,7 @@ Everything under `forge.rate_limits` is used as input to Fastify Rate Limit plug
 
  Gives each team its own QuestDB server. The forge creates and manages the servers through the Kubernetes driver, in a dedicated namespace that is never the forge namespace. Servers speak QWP (QuestDB Wire Protocol, QuestDB 10.0+) over WebSocket on port 9000, with HTTP basic auth. Hosted instances and remote devices reach them through the same public Ingress hostname, which routes every path to the server. PGWire and TCP ILP are disabled on the managed servers.
 
- **Time-series prerequisites.** Before you enable it, you need an Enterprise licence, a block-storage StorageClass (not NFS or EFS), `vm.max_map_count=1048576` on every node that runs QuestDB, and wildcard DNS and a wildcard TLS certificate for `*.<domain>` (set the certificate Secret in `forge.timeseries.tlsSecretName`). The Ingress controller must pass WebSocket upgrades and allow long read timeouts for the team hostnames. Backups also need a CSI driver with snapshot support and a VolumeSnapshotClass. The [Time-series databases](https://flowfuse.com/docs/install/timeseries/) install guide covers each prerequisite, image upgrades, backups and restore, and recovery from a full disk.
+ **Time-series prerequisites.** Before you enable it, you need an Enterprise licence, a block-storage StorageClass (not NFS or EFS), `vm.max_map_count=1048576` on every node that runs QuestDB, and wildcard DNS and a wildcard TLS certificate for `*.<domain>` (set the certificate Secret in `forge.timeseries.tlsSecretName`). The Ingress controller must pass WebSocket upgrades and allow long read timeouts for the team hostnames. The [Time-series databases](https://flowfuse.com/docs/install/timeseries/) install guide covers each prerequisite, image upgrades, backups and restore, and recovery from a full disk.
 
  The chart renders the platform settings into the top-level `timeseries` block of `flowforge.yml` and the Kubernetes settings into `driver.options.timeseries`. When `forge.timeseries.createNamespace` is `true` it creates the namespace, and it always grants the forge service account a Role and RoleBinding in it.
 
@@ -346,8 +346,6 @@ Everything under `forge.rate_limits` is used as input to Fastify Rate Limit plug
  - `forge.timeseries.size` CPU, memory and storage of each team's server, as `{cpu, memory, storage}` (default `1` CPU, `2Gi` memory, `20Gi` storage)
  - `forge.timeseries.nodeSelector` Node selector for QuestDB pods (default `{}`)
  - `forge.timeseries.tolerations` Tolerations for QuestDB pods (default `[]`)
- - `forge.timeseries.snapshots.enabled` Let forge take a nightly VolumeSnapshot of every team volume, keeping 7 daily and 4 weekly (default `false`)
- - `forge.timeseries.snapshots.volumeSnapshotClass` VolumeSnapshotClass used for snapshots (default not set)
 
 ### FlowFuse Expert
 
