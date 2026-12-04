@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: test timeseries
+templates:
+  - timeseries.yaml
+release:
+  name: flowfuse
+  namespace: default
+set:
+  forge.domain: "chart-unit-tests.com"
+
+tests:
+  - it: should not render anything when timeseries is disabled (default)
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should not render anything when a shared server is configured
+    set:
+      forge.timeseries.enabled: true
+      forge.timeseries.shared:
+        protocol: ws
+        host: questdb.internal
+        port: 9000
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should render the namespace, role and role binding
+    set:
+      forge.timeseries.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 3
+      - isKind:
+          of: Namespace
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: flowfuse-timeseries
+        documentIndex: 0
+      - isKind:
+          of: Role
+        documentIndex: 1
+      - isKind:
+          of: RoleBinding
+        documentIndex: 2
+
+  - it: should not create the namespace when createNamespace is false
+    set:
+      forge.timeseries.enabled: true
+      forge.timeseries.createNamespace: false
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: Role
+        documentIndex: 0
+
+  - it: should not create the namespace when it is the project namespace
+    set:
+      forge.timeseries.enabled: true
+      forge.timeseries.namespace: flowforge
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: metadata.namespace
+          value: flowforge
+        documentIndex: 0
+
+  - it: should bind the role to the forge service account in the release namespace
+    set:
+      forge.timeseries.enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: flowfuse-timeseries
+        documentIndex: 2
+      - contains:
+          path: subjects
+          content:
+            kind: ServiceAccount
+            name: flowforge
+            namespace: default
+        documentIndex: 2
+
+  - it: should grant the driver the verbs it needs in the time-series namespace
+    set:
+      forge.timeseries.enabled: true
+    asserts:
+      - lengthEqual:
+          path: rules
+          count: 3
+        documentIndex: 1
+      - contains:
+          path: rules
+          content:
+            apiGroups: [""]
+            resources: ["secrets", "persistentvolumeclaims", "services"]
+            verbs: ["create", "get", "update", "delete"]
+        documentIndex: 1
+      - contains:
+          path: rules
+          content:
+            apiGroups: ["apps"]
+            resources: ["deployments"]
+            verbs: ["create", "get", "list", "update", "delete"]
+        documentIndex: 1
+      - contains:
+          path: rules
+          content:
+            apiGroups: ["networking.k8s.io"]
+            resources: ["ingresses"]
+            verbs: ["create", "get", "delete"]
+        documentIndex: 1

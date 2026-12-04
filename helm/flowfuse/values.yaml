@@ -160,6 +160,23 @@ forge:
   tables:
     enabled: false
 
+  timeseries:
+    enabled: false
+    namespace: flowfuse-timeseries
+    createNamespace: true
+    image: questdb/questdb:10.2.0
+    domain: ""
+    ingressClassName: ""
+    ingressAnnotations: {}
+    tlsSecretName: ""
+    storageClass: ""
+    size:
+      cpu: "1"
+      memory: 2Gi
+      storage: 20Gi
+    nodeSelector: {}
+    tolerations: []
+
   service:
     type: ClusterIP
 
