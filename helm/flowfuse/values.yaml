@@ -162,9 +162,6 @@ forge:
 
   timeseries:
     enabled: false
-    external:
-      enabled: true
-      allowPrivateNetworks: false
     namespace: flowfuse-timeseries
     createNamespace: true
     image: questdb/questdb:10.2.0

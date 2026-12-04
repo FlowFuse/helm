@@ -1090,17 +1090,6 @@
                         "enabled": {
                             "type": "boolean"
                         },
-                        "external": {
-                            "type": "object",
-                            "properties": {
-                                "enabled": {
-                                    "type": "boolean"
-                                },
-                                "allowPrivateNetworks": {
-                                    "type": "boolean"
-                                }
-                            }
-                        },
                         "tlsSecretName": {
                             "type": "string"
                         },

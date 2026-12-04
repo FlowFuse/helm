@@ -557,7 +557,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
-          pattern: "timeseries:\\s+enabled: true\\s+external:"
+          pattern: "timeseries:\\s+enabled: true\\s+image:"
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "image: questdb/questdb:10\\.2\\.0"
@@ -602,32 +602,11 @@ tests:
           path: data["flowforge.yml"]
           pattern: "storageClass|ingressClass"
 
-  - it: should allow external timeseries servers by default
-    set:
-      forge.timeseries.enabled: true
-    asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "external:\\n\\s+allowPrivateNetworks: false\\n\\s+enabled: true"
-
-  - it: should disable external timeseries servers when set
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.external.enabled: false
-    asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "external:\\n\\s+allowPrivateNetworks: false\\n\\s+enabled: false"
-
-  - it: should pass the team hostname TLS secret and private network setting to forge
+  - it: should pass the team hostname TLS secret to forge
     set:
       forge.timeseries.enabled: true
       forge.timeseries.tlsSecretName: ts-wildcard
-      forge.timeseries.external.allowPrivateNetworks: true
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "tlsSecretName: ts-wildcard"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "allowPrivateNetworks: true"

@@ -332,8 +332,6 @@ Everything under `forge.rate_limits` is used as input to Fastify Rate Limit plug
  The chart renders the platform settings into the top-level `timeseries` block of `flowforge.yml` and the Kubernetes settings into `driver.options.timeseries`. When `forge.timeseries.createNamespace` is `true` it creates the namespace, and it always grants the forge service account a Role and RoleBinding in it.
 
  - `forge.timeseries.enabled` Enable the Time-Series Database feature (default `false`)
- - `forge.timeseries.external.enabled` Let team owners connect a QuestDB server that FlowFuse doesn't manage (default `true`)
- - `forge.timeseries.external.allowPrivateNetworks` Let the connection check for those servers reach private, loopback and link-local addresses. Leave off on multi-tenant installs (default `false`)
  - `forge.timeseries.shared` Use one existing QuestDB server for every team instead of creating servers, for example `{protocol: ws, host: questdb.internal, port: 9000, authType: basic, username: admin, password: secret}`. When set, the chart does not render the namespace or RBAC (default not set)
  - `forge.timeseries.namespace` Namespace for the per-team QuestDB servers (default `flowfuse-timeseries`)
  - `forge.timeseries.createNamespace` Create the namespace (default `true`)
