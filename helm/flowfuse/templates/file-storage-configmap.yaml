@@ -66,6 +66,7 @@ data:
     SELECT datname FROM pg_database WHERE datistemplate = false;
     SELECT 'CREATE DATABASE "{{ .Values.postgresql.auth.fileStoreDatabase }}"' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '{{ .Values.postgresql.auth.fileStoreDatabase }}')\gexec
     GRANT ALL PRIVILEGES ON DATABASE "{{ .Values.postgresql.auth.fileStoreDatabase }}" TO "{{ .Values.postgresql.auth.username }}";
+    \c "{{ .Values.postgresql.auth.fileStoreDatabase }}"
     GRANT ALL ON SCHEMA public TO "{{ .Values.postgresql.auth.username }}";
     ESQL
 {{- end }}
