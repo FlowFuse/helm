@@ -84,7 +84,7 @@ data:
         {{- if .Values.forge.cloudProvider }}
         cloudProvider: {{ .Values.forge.cloudProvider }}
         {{- end }}
-        {{- if include "forge.timeseriesKubernetes" . }}
+        {{- if .Values.forge.timeseries.enabled }}
         timeseries:
           {{- include "forge.timeseriesDriverOptions" . | nindent 10 }}
         {{- end }}
@@ -401,7 +401,7 @@ data:
     {{- end }}
     {{- if .Values.forge.timeseries.enabled }}
     timeseries:
-      {{- include "forge.timeseriesSettings" . | nindent 6 }}
+      enabled: true
     {{- end }}
     {{- if and (eq .Values.forge.cache.type "valkey") (not .Values.forge.localValkey) (not .Values.valkey.url) -}}
     {{- fail "forge.cache.type=valkey requires either forge.localValkey=true or valkey.url to be set" -}}

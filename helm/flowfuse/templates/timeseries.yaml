@@ -1,4 +1,4 @@
-{{- if include "forge.timeseriesKubernetes" . }}
+{{- if .Values.forge.timeseries.enabled }}
 {{- $ts := .Values.forge.timeseries }}
 {{- $namespace := include "forge.timeseriesNamespace" . }}
 {{- if and $ts.createNamespace (ne $namespace .Release.Namespace) (ne $namespace .Values.forge.projectNamespace) }}

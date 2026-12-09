@@ -1093,9 +1093,6 @@
                         "tlsSecretName": {
                             "type": "string"
                         },
-                        "shared": {
-                            "type": "object"
-                        },
                         "namespace": {
                             "type": "string"
                         },

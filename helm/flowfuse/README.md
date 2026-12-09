@@ -329,10 +329,9 @@ Everything under `forge.rate_limits` is used as input to Fastify Rate Limit plug
 
  **Time-series prerequisites.** Before you enable it, you need an Enterprise licence, a block-storage StorageClass (not NFS or EFS), `vm.max_map_count=1048576` on every node that runs QuestDB, and wildcard DNS and a wildcard TLS certificate for `*.<domain>` (set the certificate Secret in `forge.timeseries.tlsSecretName`). The Ingress controller must pass WebSocket upgrades and allow long read timeouts for the team hostnames. The [Time-series databases](https://flowfuse.com/docs/install/timeseries/) install guide covers each prerequisite, image upgrades, backups and restore, and recovery from a full disk.
 
- The chart renders the platform settings into the top-level `timeseries` block of `flowforge.yml` and the Kubernetes settings into `driver.options.timeseries`. When `forge.timeseries.createNamespace` is `true` it creates the namespace, and it always grants the forge service account a Role and RoleBinding in it.
+ The chart renders `timeseries.enabled` into `flowforge.yml` and every other setting, including the image and size, into `driver.options.timeseries`. When `forge.timeseries.createNamespace` is `true` it creates the namespace, and it always grants the forge service account a Role and RoleBinding in it.
 
  - `forge.timeseries.enabled` Enable the Time-Series Database feature (default `false`)
- - `forge.timeseries.shared` Use one existing QuestDB server for every team instead of creating servers, for example `{protocol: ws, host: questdb.internal, port: 9000, authType: basic, username: admin, password: secret}`. When set, the chart does not render the namespace or RBAC (default not set)
  - `forge.timeseries.namespace` Namespace for the per-team QuestDB servers (default `flowfuse-timeseries`)
  - `forge.timeseries.createNamespace` Create the namespace (default `true`)
  - `forge.timeseries.image` QuestDB container image (default `questdb/questdb:10.2.0`)

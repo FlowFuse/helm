@@ -429,34 +429,11 @@ Namespace that holds the per-team QuestDB servers
 {{- end -}}
 
 {{/*
-"true" when the chart provisions the per-team QuestDB servers itself, i.e. timeseries
-is enabled and no shared server has been configured
-*/}}
-{{- define "forge.timeseriesKubernetes" -}}
-{{- $ts := .Values.forge.timeseries -}}
-{{- if and $ts.enabled (not $ts.shared) -}}
-true
-{{- end -}}
-{{- end -}}
-
-{{/*
-Platform-wide time-series settings, rendered as the top-level timeseries block of flowforge.yml
-*/}}
-{{- define "forge.timeseriesSettings" -}}
-{{- $ts := .Values.forge.timeseries -}}
-{{- $settings := dict "enabled" true "image" $ts.image "size" $ts.size -}}
-{{- with $ts.shared }}
-{{- $_ := set $settings "shared" . }}
-{{- end }}
-{{- toYaml $settings -}}
-{{- end -}}
-
-{{/*
 Kubernetes driver settings for the time-series feature, rendered as driver.options.timeseries
 */}}
 {{- define "forge.timeseriesDriverOptions" -}}
 {{- $ts := .Values.forge.timeseries -}}
-{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) -}}
+{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) "image" $ts.image "size" $ts.size -}}
 {{- with (default .Values.ingress.className $ts.ingressClassName) }}
 {{- $_ := set $options "ingressClass" . }}
 {{- end }}

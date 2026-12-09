@@ -14,17 +14,6 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: should not render anything when a shared server is configured
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.shared:
-        protocol: ws
-        host: questdb.internal
-        port: 9000
-    asserts:
-      - hasDocuments:
-          count: 0
-
   - it: should render the namespace, role and role binding
     set:
       forge.timeseries.enabled: true

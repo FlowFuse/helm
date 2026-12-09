@@ -557,16 +557,13 @@ tests:
     asserts:
       - matchRegex:
           path: data["flowforge.yml"]
+          pattern: "timeseries:\\s+enabled: true\\n"
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+image: questdb/questdb:10\\.2\\.0\\s+(ingressClass: \\S+\\s+)?namespace: flowfuse-timeseries\\s+size:\\n\\s+cpu: \"1\"\\n\\s+memory: 2Gi\\n\\s+storage: 20Gi\\s+storageClass: gp3-questdb"
+      - notMatchRegex:
+          path: data["flowforge.yml"]
           pattern: "timeseries:\\s+enabled: true\\s+image:"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "image: questdb/questdb:10\\.2\\.0"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "size:\\n\\s+cpu: \"1\"\\n\\s+memory: 2Gi\\n\\s+storage: 20Gi"
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+(ingressClass: \\S+\\s+)?namespace: flowfuse-timeseries\\s+storageClass: gp3-questdb"
       - notMatchRegex:
           path: data["flowforge.yml"]
           pattern: "pgbouncer"
@@ -586,21 +583,6 @@ tests:
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "ingressClass: nginx"
-
-  - it: should render a shared server without driver options
-    set:
-      forge.timeseries.enabled: true
-      forge.timeseries.shared:
-        protocol: ws
-        host: questdb.internal
-        port: 9000
-    asserts:
-      - matchRegex:
-          path: data["flowforge.yml"]
-          pattern: "shared:\\n\\s+host: questdb\\.internal\\n\\s+port: 9000\\n\\s+protocol: ws"
-      - notMatchRegex:
-          path: data["flowforge.yml"]
-          pattern: "storageClass|ingressClass"
 
   - it: should pass the team hostname TLS secret to forge
     set:
