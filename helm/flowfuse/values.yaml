@@ -184,14 +184,14 @@ postgresql:
           value: "no"
         - name: PGDATA
           value: /bitnami/postgresql/data
-        image: pgautoupgrade/pgautoupgrade:16-trixie
+        image: '{{ .Values.image.registry }}/pgautoupgrade/pgautoupgrade:16-trixie'
         securityContext:
           runAsUser: 0
         volumeMounts:
           - mountPath: /bitnami/postgresql
             name: data
       - name: fix-perms
-        image: busybox:1.28
+        image: '{{ .Values.image.registry }}/busybox:1.28'
         command: ['sh', '-c', 'chmod og+rw /bitnami/postgresql/data/postmaster.opts || true']
         securityContext:
           runAsUser: 0
