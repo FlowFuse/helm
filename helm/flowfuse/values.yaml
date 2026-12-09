@@ -200,6 +200,10 @@ postgresql:
         volumeMounts:
           - mountPath: /bitnami/postgresql
             name: data
+    networkPolicy:
+      enabled: false
+    resourcesPreset: micro
+
 
 ingress:
   annotations: {}
