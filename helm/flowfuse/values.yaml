@@ -198,6 +198,34 @@ postgresql:
         volumeMounts:
           - mountPath: /bitnami/postgresql
             name: data
+      - name: refresh-collation
+        image: '{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}'
+        command:
+          - /bin/bash
+          - -ec
+          - |
+            D=/bitnami/postgresql/data; B=/opt/bitnami/postgresql/bin
+            [ -f "$D/PG_VERSION" ] && [ "$(cat $D/PG_VERSION)" = "16" ] || { echo "no PG16 data, nothing to do"; exit 0; }
+            created=""
+            for f in postgresql.conf pg_hba.conf; do [ -f "$D/$f" ] || { created="$created $f"; : > "$D/$f"; }; done
+            echo "local all all trust" > /tmp/hba.conf
+            $B/pg_ctl -D "$D" -w -t 300 -o "-c listen_addresses= -c unix_socket_directories=/tmp -c hba_file=/tmp/hba.conf" start
+            Q="select count(*) from pg_database where datcollversion is not null and datcollversion is distinct from pg_database_collation_actual_version(oid)"
+            n=$($B/psql -h /tmp -U postgres -d postgres -Atc "$Q")
+            if [ "$n" != "0" ]; then
+              echo "$n database(s) with collation version mismatch: reindexing under this image's glibc"
+              $B/reindexdb -h /tmp -U postgres --all
+              for db in $($B/psql -h /tmp -U postgres -d postgres -Atc "select datname from pg_database where datallowconn"); do
+                $B/psql -h /tmp -U postgres -d postgres -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"
+              done
+            else
+              echo "collation versions match, nothing to do"
+            fi
+            $B/pg_ctl -D "$D" -m fast -w stop
+            for f in $created; do rm -f "$D/$f"; done
+        volumeMounts:
+          - mountPath: /bitnami/postgresql
+            name: data
     networkPolicy:
       enabled: false
     resourcesPreset: micro
