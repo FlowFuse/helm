@@ -103,7 +103,7 @@ spec:
       {{ if .Values.forge.localPostgresql -}}
       - name: wait-for-local-db
         {{- $initWaitForLocalDbRegistry := (or .Values.forge.initContainers.waitForLocalDb.image.registry .Values.forge.registry) }}
-        image: {{ $initWaitForLocalDbRegistry }}{{- if $initWaitForLocalDbRegistry -}}/{{- end -}}postgres:14
+        image: {{ $initWaitForLocalDbRegistry }}{{- if $initWaitForLocalDbRegistry -}}/{{- end -}}postgres:16
         imagePullPolicy: Always
         command: ['sh', '-c', 'until pg_isready -h {{ include "forge.databaseHost" . }} -U {{ .Values.postgresql.auth.username }} -d {{ .Values.postgresql.auth.database }}; do sleep 2; done;']
         securityContext:
