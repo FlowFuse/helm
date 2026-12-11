@@ -543,3 +543,52 @@ tests:
       - matchRegex:
           path: data["flowforge.yml"]
           pattern: "ai:\\n\\s{2,}enabled: true"
+
+  - it: should not render timeseries when forge.timeseries.enabled is false (default)
+    asserts:
+      - notMatchRegex:
+          path: data["flowforge.yml"]
+          pattern: "timeseries:"
+
+  - it: should render the timeseries platform settings and the kubernetes driver options
+    set:
+      forge.timeseries.enabled: true
+      forge.timeseries.storageClass: gp3-questdb
+    asserts:
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "timeseries:\\s+enabled: true\\n"
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "timeseries:\\s+domain: ts\\.chart-unit-tests\\.com\\s+image: questdb/questdb:10\\.2\\.0\\s+(ingressClass: \\S+\\s+)?namespace: flowfuse-timeseries\\s+size:\\n\\s+cpu: \"1\"\\n\\s+memory: 2Gi\\n\\s+storage: 20Gi\\s+storageClass: gp3-questdb"
+      - notMatchRegex:
+          path: data["flowforge.yml"]
+          pattern: "timeseries:\\s+enabled: true\\s+image:"
+      - notMatchRegex:
+          path: data["flowforge.yml"]
+          pattern: "pgbouncer"
+      - notMatchRegex:
+          path: data["flowforge.yml"]
+          pattern: "driver:\\n\\s+type: kubernetes\\n\\s+options:\\n\\s+namespace: flowfuse-timeseries"
+
+  - it: should use the shared ingress class and a custom domain for timeseries
+    set:
+      forge.timeseries.enabled: true
+      forge.timeseries.domain: tsdb.example.com
+      ingress.className: nginx
+    asserts:
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "domain: tsdb\\.example\\.com"
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "ingressClass: nginx"
+
+  - it: should pass the team hostname TLS secret to forge
+    set:
+      forge.timeseries.enabled: true
+      forge.timeseries.tlsSecretName: ts-wildcard
+    asserts:
+      - matchRegex:
+          path: data["flowforge.yml"]
+          pattern: "tlsSecretName: ts-wildcard"

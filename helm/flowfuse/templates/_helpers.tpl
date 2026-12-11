@@ -420,3 +420,37 @@ teamBrokerApiSecret: {{ $token | b64enc | quote }}
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Namespace that holds the per-team QuestDB servers
+*/}}
+{{- define "forge.timeseriesNamespace" -}}
+{{- default "flowfuse-timeseries" .Values.forge.timeseries.namespace -}}
+{{- end -}}
+
+{{/*
+Kubernetes driver settings for the time-series feature, rendered as driver.options.timeseries
+*/}}
+{{- define "forge.timeseriesDriverOptions" -}}
+{{- $ts := .Values.forge.timeseries -}}
+{{- $options := dict "namespace" (include "forge.timeseriesNamespace" .) "domain" (default (printf "ts.%s" .Values.forge.domain) $ts.domain) "image" $ts.image "size" $ts.size -}}
+{{- with (default .Values.ingress.className $ts.ingressClassName) }}
+{{- $_ := set $options "ingressClass" . }}
+{{- end }}
+{{- with $ts.ingressAnnotations }}
+{{- $_ := set $options "ingressAnnotations" . }}
+{{- end }}
+{{- with $ts.tlsSecretName }}
+{{- $_ := set $options "tlsSecretName" . }}
+{{- end }}
+{{- with $ts.storageClass }}
+{{- $_ := set $options "storageClass" . }}
+{{- end }}
+{{- with $ts.nodeSelector }}
+{{- $_ := set $options "nodeSelector" . }}
+{{- end }}
+{{- with $ts.tolerations }}
+{{- $_ := set $options "tolerations" . }}
+{{- end }}
+{{- toYaml $options -}}
+{{- end -}}
