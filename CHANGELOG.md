@@ -1,3 +1,16 @@
+#### 2.100.0: Release
+
+ - feat: Release 3.4.0 (#1112) @cstns
+ - chore(deps): bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.7 (#1111) @app/dependabot
+ - chore(deps): bump aws-actions/configure-aws-credentials from 6.3.2 to 6.3.3 (#1110) @app/dependabot
+ - chore(deps): bump aws-actions/amazon-ecr-login from 2.2.0 to 2.2.1 (#1108) @app/dependabot
+ - chore(deps): bump bridgecrewio/checkov-action from 12.3150.0 to 12.3151.0 (#1109) @app/dependabot
+ - chore: Upgrade to NR 4.0.19 and 5.0.11 (#1107) @hardillb
+ - feat: PostgreSQL 14 to 16 migration (#1082) @hardillb
+ - ci: Change lint workflow trigger to pull_request (#1105) @hardillb
+ - chore(deps): bump aws-actions/configure-aws-credentials from 6.3.0 to 6.3.2 (#1102) @app/dependabot
+ - chore(deps): bump bridgecrewio/checkov-action from 12.3146.0 to 12.3150.0 (#1101) @app/dependabot
+
 #### 2.99.0: Release
 
  - feat: Release 3.3.2 (#1100) @knolleary
