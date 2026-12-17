@@ -16,7 +16,7 @@ installed.
 
 This chart can use the Bitnami PostgreSQL Chart to provide an instance of a PostgreSQL Database to store state (`forge.localPostgresql: true`).
 
-The chart is currently pinned at the Bitanmi PostgreSQL v14 release, which only supports x86_64 deployments when 
+The chart is currently pinned at the Bitanmi PostgreSQL v16 release, which only supports x86_64 deployments when 
 using a local database
 
 If using an external PostgreSQL Database you will need to create the database and user to pass to the helm chart using the following values:
@@ -37,7 +37,7 @@ For other values please refer to the documentation below.
  - `forge.entryPoint` the custom Fully Qualified Domain Name (FQDN) for the admin app (default `forge.[forge.domain]`)
  - `forge.https` is the Forge App accessed via HTTPS (default `true`)
  - `forge.registry` the hostname for the container registry used for FlowFuse images and as a fallback for init containers and other images in this chart (default: empty, meaning Docker Hub)
- - `forge.localPostgresql` Deploy a PostgreSQL v14 Database into Kubernetes cluster (default `true`)
+ - `forge.localPostgresql` Deploy a PostgreSQL v16 Database into Kubernetes cluster (default `true`)
  - `forge.localValkey` Deploy a Valkey Cache instance (default `true`)
  - `forge.initContainers.config.image.registry` optional registry override used only for the "config" init container image; falls back to `forge.registry` when unset
  - `forge.initContainers.waitForLocalDb.image.registry` optional registry override used only for the "wait-for-local-db" init container image; falls back to `forge.registry` when unset
