@@ -192,7 +192,7 @@ postgresql:
             name: data
       - name: fix-perms
         image: '{{ .Values.global.imageRegistry | default .Values.image.registry }}/busybox:1.28'
-        command: ['sh', '-c', 'chmod og+rw /bitnami/postgresql/data/postmaster.opts || true']
+        command: ['sh', '-c', 'chmod og+rw /bitnami/postgresql/data/postmaster.opts || true && chmod 0750 /bitnami/postgresql/data || true']
         securityContext:
           runAsUser: 0
         volumeMounts:
