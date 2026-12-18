@@ -1,3 +1,9 @@
+#### 2.101.0: Release
+
+ - feat: Release 3.4.1 (#1115) @knolleary
+ - fix: ensure /bitnami/postgresql/data perms correct (#1113) @hardillb
+ - fix: NR 4.1.20 and 5.10.12 update (#1114) @hardillb
+
 #### 2.100.0: Release
 
  - feat: Release 3.4.0 (#1112) @cstns
