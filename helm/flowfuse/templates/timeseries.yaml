@@ -1,0 +1,46 @@
+{{- if .Values.forge.timeseries.enabled }}
+{{- $ts := .Values.forge.timeseries }}
+{{- $namespace := include "forge.timeseriesNamespace" . }}
+{{- if and $ts.createNamespace (ne $namespace .Release.Namespace) (ne $namespace .Values.forge.projectNamespace) }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $namespace }}
+  labels:
+    {{- include "forge.labels" . | nindent 4 }}
+---
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: flowfuse-timeseries
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "forge.labels" . | nindent 4 }}
+rules:
+- apiGroups: [""]
+  resources: ["secrets", "persistentvolumeclaims", "services"]
+  verbs: ["create", "get", "update", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["create", "get", "list", "update", "delete"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["ingresses"]
+  verbs: ["create", "get", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: flowfuse-timeseries
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "forge.labels" . | nindent 4 }}
+subjects:
+- kind: ServiceAccount
+  name: flowforge
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: flowfuse-timeseries
+  apiGroup: rbac.authorization.k8s.io
+{{- end }}
